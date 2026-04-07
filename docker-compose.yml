@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  # FastAPI Backend
+  api:
+    build: .
+    command: python main.py api
+    ports:
+      - "8000:8000"
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - E2B_API_KEY=${E2B_API_KEY}
+      - LOG_LEVEL=INFO
+    volumes:
+      - ./generated_code:/app/generated_code
+    restart: unless-stopped
+
+  # Streamlit Frontend
+  ui:
+    build: .
+    command: python main.py ui
+    ports:
+      - "8501:8501"
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - E2B_API_KEY=${E2B_API_KEY}
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  generated_code:
